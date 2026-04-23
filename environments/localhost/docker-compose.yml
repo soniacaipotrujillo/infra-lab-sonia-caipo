@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  web-localhost:
+    build:
+      context: ../../src/frontend
+      args:
+        WEB_LABEL: WEB01
+    container_name: web-localhost
+    ports:
+      - "4001:80"
+    depends_on:
+      - api-localhost
+    networks:
+      - localhost-network
+
+  api-localhost:
+    build:
+      context: ../../src/backend
+    container_name: api-localhost
+    ports:
+      - "4002:3000"
+    environment:
+      PORT: 3000
+      APP_ENV: localhost
+      DB_HOST: bd-localhost
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER}
+      DB_PASS: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB}
+    depends_on:
+      - bd-localhost
+    networks:
+      - localhost-network
+
+  bd-localhost:
+    image: postgres:16-alpine
+    container_name: bd-localhost
+    ports:
+      - "4003:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - localhost-db-data:/var/lib/postgresql/data
+    networks:
+      - localhost-network
+
+networks:
+  localhost-network:
+    name: localhost-network
+
+volumes:
+  localhost-db-data:

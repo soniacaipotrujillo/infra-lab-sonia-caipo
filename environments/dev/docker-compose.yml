@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  web-dev:
+    build:
+      context: ../../src/frontend
+      args:
+        WEB_LABEL: WEB02
+    container_name: web-dev
+    ports:
+      - "5001:80"
+    depends_on:
+      - api-dev
+    networks:
+      - dev-network
+
+  api-dev:
+    build:
+      context: ../../src/backend
+    container_name: api-dev
+    ports:
+      - "5002:3000"
+    environment:
+      PORT: 3000
+      APP_ENV: dev
+      DB_HOST: bd-dev
+      DB_PORT: 5432
+      DB_USER: ${POSTGRES_USER}
+      DB_PASS: ${POSTGRES_PASSWORD}
+      DB_NAME: ${POSTGRES_DB}
+    depends_on:
+      - bd-dev
+    networks:
+      - dev-network
+
+  bd-dev:
+    image: postgres:16-alpine
+    container_name: bd-dev
+    ports:
+      - "5003:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - dev-db-data:/var/lib/postgresql/data
+    networks:
+      - dev-network
+
+networks:
+  dev-network:
+    name: dev-network
+
+volumes:
+  dev-db-data:
